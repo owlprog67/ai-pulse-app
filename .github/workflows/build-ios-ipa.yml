@@ -1,0 +1,68 @@
+name: Build AI Pulse iOS IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: ios-companion
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Inject server URL and auth token from repository secrets
+        env:
+          AI_PULSE_URL: ${{ secrets.AI_PULSE_URL }}
+          AI_PULSE_TOKEN: ${{ secrets.AI_PULSE_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import os, pathlib
+          p = pathlib.Path("Shared/PulseModels.swift")
+          txt = p.read_text(encoding="utf-8")
+          url = os.environ.get("AI_PULSE_URL") or "http://192.168.1.100:4789"
+          tok = os.environ.get("AI_PULSE_TOKEN") or ""
+          txt = txt.replace("__AI_PULSE_URL__", url).replace("__AI_PULSE_TOKEN__", tok)
+          p.write_text(txt, encoding="utf-8")
+          print("Injected URL into PulseModels.swift")
+          PY
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build unsigned Release iOS app + Widget Extension
+        run: |
+          xcodebuild \
+            -project AIPulseCompanion.xcodeproj \
+            -scheme AIPulseApp \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=NO \
+            clean build
+
+      - name: Package AIPulse.ipa
+        run: |
+          mkdir -p Payload
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          cp -R "$APP_PATH" Payload/
+          plutil -p Payload/AIPulse.app/PlugIns/AIPulseWidgetExtension.appex/Info.plist | grep -q "com.apple.widgetkit-extension"
+          plutil -p Payload/AIPulse.app/Info.plist | grep -q "NSSupportsLiveActivities"
+          zip -r -9 AIPulse.ipa Payload
+          ls -lh AIPulse.ipa
+
+      - name: Upload AIPulse.ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AIPulse-iOS-IPA
+          path: ios-companion/AIPulse.ipa
+          retention-days: 30

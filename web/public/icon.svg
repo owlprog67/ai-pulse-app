@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <radialGradient id="bgGlow" cx="30%" cy="20%" r="82%">
+      <stop offset="0%" stop-color="#191E28" />
+      <stop offset="52%" stop-color="#0D1016" />
+      <stop offset="100%" stop-color="#06070A" />
+    </radialGradient>
+    <linearGradient id="orbitStroke" x1="108" y1="104" x2="404" y2="410" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7F8FA" />
+      <stop offset="55%" stop-color="#B9C1CE" />
+      <stop offset="100%" stop-color="#616A78" />
+    </linearGradient>
+    <linearGradient id="pulseStroke" x1="154" y1="262" x2="362" y2="150" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E59500" />
+      <stop offset="55%" stop-color="#F7A600" />
+      <stop offset="100%" stop-color="#FFCA57" />
+    </linearGradient>
+    <radialGradient id="nodeGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#F7A600" stop-opacity="0.28" />
+      <stop offset="60%" stop-color="#F7A600" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#F7A600" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#bgGlow)" />
+
+  <!-- Ultra-soft studio radiance behind the beacon -->
+  <circle cx="358" cy="154" r="124" fill="url(#nodeGlow)" />
+
+  <!-- Precision open orbital ring (clean negative-space aperture on upper-right) -->
+  <path
+    d="M 388.4 226.4 A 138 138 0 1 1 285.6 123.6"
+    stroke="url(#orbitStroke)"
+    stroke-width="24"
+    stroke-linecap="round"
+  />
+
+  <!-- Kinetic pulse wave suspended cleanly inside the orbital core -->
+  <path
+    d="M 164 264 H 194 L 226 196 L 264 316 L 302 222 L 358 154"
+    stroke="url(#pulseStroke)"
+    stroke-width="24"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Focal beacon node -->
+  <circle cx="358" cy="154" r="24" fill="#F7A600" />
+  <circle cx="358" cy="154" r="9.5" fill="#FFF8E6" />
+</svg>

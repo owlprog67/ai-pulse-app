@@ -1,0 +1,13 @@
+{
+  "name": "ai-pulse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Кроссплатформенный мониторинг нейросетей и единый чат с ПК-мостами для Claude, Gemini, Codex, AntiGravity, ChatGPT и Grok (Web + Windows Overlay + iOS Dynamic Island + Android APK)",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix web install && npm --prefix desktop install",
+    "build:all": "npm --prefix server run build && npm --prefix web run build",
+    "start:server": "node server/dist/index.js",
+    "start:desktop": "npm --prefix desktop start"
+  },
+  "license": "MIT"
+}
